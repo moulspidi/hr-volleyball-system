@@ -1,0 +1,8 @@
+"use client";
+import { FormEvent, useState } from "react";
+import { useRouter } from "next/navigation";
+import { saveSession } from "@/lib/auth";
+const API=process.env.NEXT_PUBLIC_API_URL||"http://localhost:8000";
+export default function Login(){const router=useRouter();const [email,setEmail]=useState("admin@volleyos.local");const [password,setPassword]=useState("Volley2026!");const [error,setError]=useState("");const [loading,setLoading]=useState(false);
+async function submit(e:FormEvent){e.preventDefault();setLoading(true);setError("");try{const response=await fetch(`${API}/api/auth/login`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,password})});const data=await response.json();if(!response.ok)throw new Error(data.detail||"No se pudo iniciar sesión");saveSession(data);router.push("/dashboard")}catch(err){setError(err instanceof Error?err.message:"Error")}finally{setLoading(false)}}
+return <div className="login-wrap"><form className="login-card form" onSubmit={submit}><div><h1>VolleyOS</h1><p className="muted">Núcleo de producción · Fase 1</p></div><div className="field"><label>Email</label><input type="email" value={email} onChange={e=>setEmail(e.target.value)} required/></div><div className="field"><label>Contraseña</label><input type="password" value={password} onChange={e=>setPassword(e.target.value)} required/></div>{error&&<div className="error">{error}</div>}<button disabled={loading} className="button">{loading?"Entrando…":"Entrar"}</button><small className="muted">Demo: admin@volleyos.local / Volley2026!</small></form></div>}
